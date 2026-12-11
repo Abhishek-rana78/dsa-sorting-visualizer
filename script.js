@@ -64,7 +64,6 @@ function generateArray() {
   const size = Number(sizeSlider.value);
 
   for (let i = 0; i < size; i++) {
-    // Values between 10 and 380 px
     array.push(Math.floor(Math.random() * 370) + 10);
   }
   renderBars();
@@ -199,6 +198,140 @@ async function insertionSort() {
   }
 }
 
+// 4. Merge Sort - O(n log n)
+async function mergeSort() {
+  const bars = document.querySelectorAll(".bar");
+  await mergeSortHelper(0, array.length - 1, bars);
+  bars.forEach((bar) => bar.classList.add("sorted"));
+}
+
+async function mergeSortHelper(left, right, bars) {
+  if (left >= right) return;
+  const mid = Math.floor((left + right) / 2);
+
+  await mergeSortHelper(left, mid, bars);
+  await mergeSortHelper(mid + 1, right, bars);
+  await merge(left, mid, right, bars);
+}
+
+async function merge(left, mid, right, bars) {
+  const leftArr = array.slice(left, mid + 1);
+  const rightArr = array.slice(mid + 1, right + 1);
+
+  let i = 0;
+  let j = 0;
+  let k = left;
+  const isFinalMerge = left === 0 && right === array.length - 1;
+
+  while (i < leftArr.length && j < rightArr.length) {
+    comparisons++;
+    comparisonsEl.textContent = comparisons;
+
+    bars[k].classList.add("comparing");
+    await sleep();
+
+    if (leftArr[i] <= rightArr[j]) {
+      array[k] = leftArr[i];
+      i++;
+    } else {
+      array[k] = rightArr[j];
+      j++;
+    }
+
+    bars[k].classList.replace("comparing", "swapping");
+    bars[k].style.height = `${array[k]}px`;
+    swaps++;
+    swapsEl.textContent = swaps;
+    await sleep();
+
+    bars[k].classList.remove("comparing", "swapping");
+    if (isFinalMerge) bars[k].classList.add("sorted");
+    k++;
+  }
+
+  while (i < leftArr.length) {
+    array[k] = leftArr[i];
+    bars[k].classList.add("swapping");
+    bars[k].style.height = `${array[k]}px`;
+    swaps++;
+    swapsEl.textContent = swaps;
+    await sleep();
+
+    bars[k].classList.remove("swapping");
+    if (isFinalMerge) bars[k].classList.add("sorted");
+    i++;
+    k++;
+  }
+
+  while (j < rightArr.length) {
+    array[k] = rightArr[j];
+    bars[k].classList.add("swapping");
+    bars[k].style.height = `${array[k]}px`;
+    swaps++;
+    swapsEl.textContent = swaps;
+    await sleep();
+
+    bars[k].classList.remove("swapping");
+    if (isFinalMerge) bars[k].classList.add("sorted");
+    j++;
+    k++;
+  }
+}
+
+// 5. Quick Sort - O(n log n)
+async function quickSort() {
+  const bars = document.querySelectorAll(".bar");
+  await quickSortHelper(0, array.length - 1, bars);
+  bars.forEach((bar) => bar.classList.add("sorted"));
+}
+
+async function quickSortHelper(low, high, bars) {
+  if (low < high) {
+    const pivotIdx = await partition(low, high, bars);
+    await quickSortHelper(low, pivotIdx - 1, bars);
+    await quickSortHelper(pivotIdx + 1, high, bars);
+  } else if (low >= 0 && low < bars.length) {
+    bars[low].classList.add("sorted");
+  }
+}
+
+async function partition(low, high, bars) {
+  const pivot = array[high];
+  bars[high].classList.add("swapping"); // Pivot bar
+  let i = low - 1;
+
+  for (let j = low; j < high; j++) {
+    bars[j].classList.add("comparing");
+    comparisons++;
+    comparisonsEl.textContent = comparisons;
+    await sleep();
+
+    if (array[j] < pivot) {
+      i++;
+      [array[i], array[j]] = [array[j], array[i]];
+      bars[i].style.height = `${array[i]}px`;
+      bars[j].style.height = `${array[j]}px`;
+
+      swaps++;
+      swapsEl.textContent = swaps;
+      await sleep();
+    }
+
+    bars[j].classList.remove("comparing");
+  }
+
+  [array[i + 1], array[high]] = [array[high], array[i + 1]];
+  bars[i + 1].style.height = `${array[i + 1]}px`;
+  bars[high].style.height = `${array[high]}px`;
+  swaps++;
+  swapsEl.textContent = swaps;
+  await sleep();
+
+  bars[high].classList.remove("swapping");
+  bars[i + 1].classList.add("sorted");
+  return i + 1;
+}
+
 // Event Listeners
 sizeSlider.addEventListener("input", () => {
   sizeValue.textContent = sizeSlider.value;
@@ -216,7 +349,6 @@ sortBtn.addEventListener("click", async () => {
   if (isSorting) return;
   resetMetrics();
 
-  // Clear previous sorted colors before re-running
   document.querySelectorAll(".bar").forEach((b) => b.classList.remove("sorted"));
 
   setControlsDisabled(true);
@@ -225,7 +357,8 @@ sortBtn.addEventListener("click", async () => {
   if (algo === "bubble") await bubbleSort();
   else if (algo === "selection") await selectionSort();
   else if (algo === "insertion") await insertionSort();
-  else alert("Merge Sort & Quick Sort are coming next in Module 3!");
+  else if (algo === "merge") await mergeSort();
+  else if (algo === "quick") await quickSort();
 
   setControlsDisabled(false);
 });

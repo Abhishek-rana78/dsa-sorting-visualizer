@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA & Sorting Visualizer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <h1>Sorting Visualizer</h1>
+      <span class="badge">DSA Interactive</span>
+    </div>
+
+    <div class="controls">
+      <button id="generate-btn" class="btn secondary">New Array</button>
+
+      <div class="slider-group">
+        <label for="size-slider">Size: <span id="size-value">35</span></label>
+        <input type="range" id="size-slider" min="10" max="80" value="35" />
+      </div>
+
+      <div class="slider-group">
+        <label for="speed-slider">Speed: <span id="speed-value">50</span></label>
+        <input type="range" id="speed-slider" min="1" max="100" value="50" />
+      </div>
+
+      <select id="algo-select" aria-label="Select Sorting Algorithm">
+        <option value="bubble">Bubble Sort</option>
+        <option value="selection">Selection Sort</option>
+        <option value="insertion">Insertion Sort</option>
+        <option value="merge">Merge Sort</option>
+        <option value="quick">Quick Sort</option>
+      </select>
+
+      <button id="sort-btn" class="btn primary">Start Sort</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Live Metrics & Complexity Panel -->
+    <section class="metrics-bar">
+      <div class="metric-card">
+        <span class="metric-label">Comparisons</span>
+        <span id="comparisons" class="metric-value">0</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Swaps / Writes</span>
+        <span id="swaps" class="metric-value">0</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Worst Time</span>
+        <span id="time-complexity" class="metric-value">O(n²)</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Aux Space</span>
+        <span id="space-complexity" class="metric-value">O(1)</span>
+      </div>
+    </section>
+
+    <!-- Visual Legend -->
+    <section class="legend">
+      <span><i class="dot default"></i> Unsorted</span>
+      <span><i class="dot comparing"></i> Comparing</span>
+      <span><i class="dot swapping"></i> Swapping</span>
+      <span><i class="dot sorted"></i> Sorted</span>
+    </section>
+
+    <!-- Bar Chart Canvas -->
+    <section id="array-container" class="array-container"></section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
